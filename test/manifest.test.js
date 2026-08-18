@@ -9,7 +9,7 @@ const manifest = JSON.parse(
 
 test("manifest targets Chromium Manifest V3", () => {
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, "1.1.1");
+  assert.equal(manifest.version, "1.2.0");
   assert.equal(manifest.background.service_worker, "src/background.js");
 });
 

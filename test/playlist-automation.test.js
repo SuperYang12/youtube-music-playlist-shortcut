@@ -78,3 +78,24 @@ test("findPlayerMenuButton recognizes the current generic button markup", () => 
 
   assert.equal(automation.findPlayerMenuButton(root, 900), menuButton);
 });
+
+test("findNextTrackButton recognizes the player next control", () => {
+  const unrelatedButton = visibleElement();
+  const nextButton = visibleElement();
+  nextButton.id = "next-button";
+  nextButton.getAttribute = (name) =>
+    name === "aria-label" ? "Melodia următoare" : null;
+  const root = {
+    querySelectorAll: (selector) =>
+      selector.includes(",") ? [unrelatedButton, nextButton] : [],
+  };
+
+  assert.equal(automation.findNextTrackButton(root, 900), nextButton);
+});
+
+test("identifies the new-playlist action so it does not trigger a skip", () => {
+  const option = visibleElement("Playlist nou");
+  option.querySelector = () => ({ textContent: "Playlist nou" });
+
+  assert.equal(automation.isNewPlaylistOption(option), true);
+});
