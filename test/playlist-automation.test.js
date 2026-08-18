@@ -4,8 +4,16 @@ const automation = require("../src/playlist-automation.js");
 
 function visibleElement(textContent = "") {
   return {
+    id: "",
+    className: "",
+    innerHTML: "",
     textContent,
-    getBoundingClientRect: () => ({ width: 100, height: 24 }),
+    getBoundingClientRect: () => ({
+      top: 850,
+      bottom: 874,
+      width: 100,
+      height: 24,
+    }),
     getAttribute: () => null,
     hasAttribute: () => false,
     querySelector: () => null,
@@ -53,3 +61,20 @@ test("isPlaylistSelected reads the native aria state", () => {
   assert.equal(automation.isPlaylistSelected(option), true);
 });
 
+test("findPlayerMenuButton recognizes the current generic button markup", () => {
+  const unrelatedButton = visibleElement();
+  const menuButton = visibleElement();
+  menuButton.getAttribute = (name) => {
+    const attributes = {
+      "aria-label": "Mai multe acțiuni",
+      "aria-haspopup": "menu",
+    };
+    return attributes[name] ?? null;
+  };
+  const root = {
+    querySelectorAll: (selector) =>
+      selector.includes(",") ? [unrelatedButton, menuButton] : [],
+  };
+
+  assert.equal(automation.findPlayerMenuButton(root, 900), menuButton);
+});

@@ -4,13 +4,6 @@
   let localShortcut = { ...shortcutHelpers.DEFAULT_SHORTCUT };
   let isRunning = false;
 
-  const MENU_BUTTON_SELECTORS = [
-    "ytmusic-player-bar tp-yt-paper-icon-button#menu",
-    "ytmusic-player-bar yt-icon-button#menu",
-    "ytmusic-player-bar #menu",
-    "ytmusic-player-bar [aria-label*='More actions']",
-    "ytmusic-player-bar [aria-label*='Mai multe acțiuni']",
-  ];
   const MENU_ITEM_SELECTORS = [
     "ytmusic-menu-navigation-item-renderer",
     "ytmusic-menu-service-item-renderer",
@@ -61,10 +54,10 @@
   }
 
   async function openPlaylistPicker() {
-    const menuButton = automation.findVisible(document, MENU_BUTTON_SELECTORS);
+    const menuButton = automation.findPlayerMenuButton(document);
     if (!menuButton) {
       throw new Error(
-        "Nu am găsit o melodie activă. Pornește o melodie și încearcă din nou.",
+        "Nu am găsit butonul ⋮ al playerului. Reîncarcă pagina și încearcă din nou.",
       );
     }
 
