@@ -5,7 +5,11 @@ curentă într-un playlist YouTube Music cu un singur shortcut.
 
 ## Ce face
 
-- `Alt+Shift+P` deschide direct selectorul de playlist pentru melodia curentă.
+- `Numpad 9` deschide direct selectorul când fila YouTube Music este activă.
+- Tasta locală poate fi schimbată direct din popup: apasă tasta afișată și apoi
+  noua tastă sau combinație.
+- `Alt+Shift+P` rămâne disponibil ca shortcut de browser și poate activa fila
+  YouTube Music din altă filă.
 - Poți seta un playlist favorit, iar extensia îl alege automat.
 - Dacă melodia este deja în playlistul favorit, extensia nu o elimină.
 - Funcționează în interfața YouTube Music în română și engleză.
@@ -24,11 +28,22 @@ curentă într-un playlist YouTube Music cu un singur shortcut.
 1. Pornește o melodie în YouTube Music.
 2. Opțional, apasă iconița extensiei și scrie numele exact al playlistului
    favorit.
-3. Apasă `Alt+Shift+P` din orice filă. Extensia activează fila YouTube Music și
-   adaugă melodia sau deschide selectorul nativ.
+3. Apasă `Numpad 9` în fila YouTube Music pentru a adăuga melodia sau a deschide
+   selectorul nativ.
 
-Shortcutul poate fi schimbat din `brave://extensions/shortcuts`. Pe macOS,
-valoarea implicită este `Control+Shift+P`.
+Pentru a schimba tasta locală, deschide popup-ul extensiei, apasă butonul
+**Num 9**, apoi apasă noua tastă sau combinație. `Escape` anulează înregistrarea.
+Tasta nu este interceptată când scrii într-un input, textarea sau câmp de
+căutare.
+
+`Alt+Shift+P` funcționează la nivelul browserului, inclusiv din altă filă.
+Brave/Chromium impune ca astfel de shortcuturi să conțină `Ctrl` sau `Alt`, de
+aceea o singură tastă precum `Numpad 9` poate funcționa doar în pagina YouTube
+Music.
+
+Shortcutul global poate fi schimbat din popup prin **Schimbă în Brave** sau
+direct din `brave://extensions/shortcuts`. Pe macOS, valoarea implicită este
+`Control+Shift+P`.
 
 ## Dezvoltare și verificare
 
@@ -62,4 +77,3 @@ către terți.
 ## Licență
 
 [MIT](LICENSE)
-
