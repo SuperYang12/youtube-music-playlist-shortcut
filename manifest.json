@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Playlist Shortcut for YouTube Music",
   "description": "Add the current YouTube Music song to a playlist with one keyboard shortcut.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "permissions": [
     "storage",
     "activeTab"
@@ -32,6 +32,7 @@
         "https://music.youtube.com/*"
       ],
       "js": [
+        "src/shortcut.js",
         "src/playlist-automation.js",
         "src/content.js"
       ],
@@ -39,4 +40,3 @@
     }
   ]
 }
-

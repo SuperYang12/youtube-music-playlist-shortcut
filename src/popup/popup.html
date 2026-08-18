@@ -35,13 +35,20 @@
         </div>
       </form>
 
-      <section class="shortcut-card" aria-label="Shortcut curent">
-        <div>
-          <span class="label">Shortcut</span>
-          <kbd>Alt</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>P</kbd>
+      <section class="shortcut-card" aria-labelledby="local-shortcut-label">
+        <div class="shortcut-copy">
+          <span class="label" id="local-shortcut-label">Tastă în YouTube Music</span>
+          <span class="shortcut-hint">Funcționează când fila este activă</span>
         </div>
+        <button id="record-shortcut" class="key-button" type="button">
+          Num 9
+        </button>
+      </section>
+
+      <section class="global-shortcut">
+        <span>Global: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span>
         <button id="shortcut-settings" class="link-button" type="button">
-          Schimbă
+          Schimbă în Brave
         </button>
       </section>
 
@@ -51,7 +58,7 @@
       </button>
       <p id="status" role="status" aria-live="polite"></p>
     </main>
+    <script src="../shortcut.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
-

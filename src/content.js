@@ -1,5 +1,7 @@
 (function initializePlaylistShortcut() {
   const automation = globalThis.YtmPlaylistAutomation;
+  const shortcutHelpers = globalThis.YtmShortcut;
+  let localShortcut = { ...shortcutHelpers.DEFAULT_SHORTCUT };
   let isRunning = false;
 
   const MENU_BUTTON_SELECTORS = [
@@ -132,6 +134,39 @@
     }
   }
 
+  async function loadLocalShortcut() {
+    const { localShortcut: savedShortcut } = await chrome.storage.sync.get({
+      localShortcut: shortcutHelpers.DEFAULT_SHORTCUT,
+    });
+    localShortcut = shortcutHelpers.normalizeShortcut(savedShortcut);
+  }
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.repeat ||
+        shortcutHelpers.isEditableTarget(event.target) ||
+        !shortcutHelpers.matchesEvent(event, localShortcut)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void runShortcut();
+    },
+    true,
+  );
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "sync" && changes.localShortcut) {
+      localShortcut = shortcutHelpers.normalizeShortcut(
+        changes.localShortcut.newValue,
+      );
+    }
+  });
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== "ADD_CURRENT_SONG_TO_PLAYLIST") {
       return false;
@@ -140,5 +175,6 @@
     runShortcut().then(sendResponse);
     return true;
   });
-})();
 
+  void loadLocalShortcut();
+})();
