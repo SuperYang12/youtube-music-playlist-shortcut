@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playlist Shortcut</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="logo" aria-hidden="true">♪</span>
+        <div>
+          <p class="eyebrow">YouTube Music</p>
+          <h1>Playlist Shortcut</h1>
+        </div>
+      </header>
+
+      <form id="settings-form">
+        <label for="playlist-name">Playlist favorit</label>
+        <p class="hint" id="playlist-help">
+          Scrie numele exact. Dacă îl lași gol, shortcutul deschide selectorul.
+        </p>
+        <div class="field-row">
+          <input
+            id="playlist-name"
+            name="playlist-name"
+            type="text"
+            maxlength="150"
+            placeholder="ex. Daily Mix"
+            aria-describedby="playlist-help"
+            autocomplete="off"
+          />
+          <button class="secondary" type="submit">Salvează</button>
+        </div>
+      </form>
+
+      <section class="shortcut-card" aria-label="Shortcut curent">
+        <div>
+          <span class="label">Shortcut</span>
+          <kbd>Alt</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>P</kbd>
+        </div>
+        <button id="shortcut-settings" class="link-button" type="button">
+          Schimbă
+        </button>
+      </section>
+
+      <button id="add-now" class="primary" type="button">
+        <span aria-hidden="true">＋</span>
+        Adaugă melodia curentă
+      </button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
+
