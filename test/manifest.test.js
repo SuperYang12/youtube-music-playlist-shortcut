@@ -9,6 +9,7 @@ const manifest = JSON.parse(
 
 test("manifest targets Chromium Manifest V3", () => {
   assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.version, "1.2.0");
   assert.equal(manifest.background.service_worker, "src/background.js");
 });
 
@@ -21,8 +22,8 @@ test("shortcut and content scripts are wired", () => {
     "https://music.youtube.com/*",
   ]);
   assert.deepEqual(manifest.content_scripts[0].js, [
+    "src/shortcut.js",
     "src/playlist-automation.js",
     "src/content.js",
   ]);
 });
-

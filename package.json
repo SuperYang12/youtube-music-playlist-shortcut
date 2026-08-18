@@ -1,10 +1,10 @@
 {
   "name": "youtube-music-playlist-shortcut",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Brave/Chromium extension for adding the current YouTube Music song to a playlist with one shortcut.",
   "scripts": {
-    "check": "node --check src/background.js && node --check src/playlist-automation.js && node --check src/content.js && node --check src/popup/popup.js",
+    "check": "node --check src/background.js && node --check src/shortcut.js && node --check src/playlist-automation.js && node --check src/content.js && node --check src/popup/popup.js",
     "test": "node --test"
   },
   "engines": {
@@ -12,4 +12,3 @@
   },
   "license": "MIT"
 }
-

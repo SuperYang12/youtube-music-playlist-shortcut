@@ -1,21 +1,16 @@
 (function initializePlaylistShortcut() {
   const automation = globalThis.YtmPlaylistAutomation;
+  const shortcutHelpers = globalThis.YtmShortcut;
+  let localShortcut = { ...shortcutHelpers.DEFAULT_SHORTCUT };
   let isRunning = false;
 
-  const MENU_BUTTON_SELECTORS = [
-    "ytmusic-player-bar tp-yt-paper-icon-button#menu",
-    "ytmusic-player-bar yt-icon-button#menu",
-    "ytmusic-player-bar #menu",
-    "ytmusic-player-bar [aria-label*='More actions']",
-    "ytmusic-player-bar [aria-label*='Mai multe acțiuni']",
-  ];
   const MENU_ITEM_SELECTORS = [
     "ytmusic-menu-navigation-item-renderer",
     "ytmusic-menu-service-item-renderer",
     "tp-yt-paper-item",
   ];
 
-  function showToast(message, tone = "default") {
+  function showToast(message, tone = "default", durationMs) {
     document.getElementById("ytm-playlist-shortcut-toast")?.remove();
 
     const host = document.createElement("div");
@@ -47,7 +42,14 @@
 
     shadow.append(toast);
     document.documentElement.append(host);
-    setTimeout(() => host.remove(), tone === "error" ? 5000 : 2800);
+    setTimeout(
+      () => host.remove(),
+      durationMs ?? (tone === "error" ? 5000 : 3600),
+    );
+  }
+
+  function delay(milliseconds) {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds));
   }
 
   function getCurrentSongTitle() {
@@ -59,10 +61,10 @@
   }
 
   async function openPlaylistPicker() {
-    const menuButton = automation.findVisible(document, MENU_BUTTON_SELECTORS);
+    const menuButton = automation.findPlayerMenuButton(document);
     if (!menuButton) {
       throw new Error(
-        "Nu am găsit o melodie activă. Pornește o melodie și încearcă din nou.",
+        "Nu am găsit butonul ⋮ al playerului. Reîncarcă pagina și încearcă din nou.",
       );
     }
 
@@ -84,6 +86,72 @@
     );
   }
 
+  async function completeAddAndSkip({
+    option,
+    playlistName,
+    songTitle,
+    alreadyAdded = false,
+  }) {
+    if (!alreadyAdded) {
+      await automation
+        .waitFor(
+          () =>
+            automation.isPlaylistSelected(option) || !option.isConnected,
+          1600,
+        )
+        .catch(() => null);
+    }
+
+    const nextButton = automation.findNextTrackButton(document);
+    if (!nextButton) {
+      showToast(
+        `✓ „${songTitle}” a fost adăugată în ${playlistName}, dar nu am găsit butonul Următoarea.`,
+        "error",
+      );
+      return { skipped: false };
+    }
+
+    showToast(
+      alreadyAdded
+        ? `✓ „${songTitle}” era deja în ${playlistName}. Trec la următoarea melodie…`
+        : `✓ „${songTitle}” a fost adăugată în ${playlistName}. Trec la următoarea melodie…`,
+    );
+    await delay(450);
+    nextButton.click();
+    return { skipped: true };
+  }
+
+  function watchManualPlaylistSelection(songTitle) {
+    const timeout = setTimeout(stopWatching, 20000);
+
+    function stopWatching() {
+      clearTimeout(timeout);
+      document.removeEventListener("click", handlePlaylistClick, true);
+    }
+
+    function handlePlaylistClick(event) {
+      const option = event
+        .composedPath()
+        .find(
+          (element) =>
+            element?.matches?.("ytmusic-playlist-add-to-option-renderer"),
+        );
+      if (
+        !option ||
+        automation.isNewPlaylistOption(option) ||
+        automation.isPlaylistSelected(option)
+      ) {
+        return;
+      }
+
+      const playlistName = automation.getPlaylistOptionName(option);
+      stopWatching();
+      void completeAddAndSkip({ option, playlistName, songTitle });
+    }
+
+    document.addEventListener("click", handlePlaylistClick, true);
+  }
+
   async function runShortcut() {
     if (isRunning) {
       return { ok: false, reason: "already-running" };
@@ -94,11 +162,13 @@
       const { targetPlaylist = "" } = await chrome.storage.sync.get({
         targetPlaylist: "",
       });
+      const songTitle = getCurrentSongTitle();
       const firstOption = await openPlaylistPicker();
 
       if (!targetPlaylist.trim()) {
         firstOption.focus();
         showToast("Alege playlistul — selectorul este deja deschis.");
+        watchManualPlaylistSelection(songTitle);
         return { ok: true, mode: "picker" };
       }
 
@@ -109,20 +179,27 @@
           "error",
         );
         firstOption.focus();
+        watchManualPlaylistSelection(songTitle);
         return { ok: false, reason: "playlist-not-found" };
       }
 
       if (automation.isPlaylistSelected(option)) {
-        showToast(`„${getCurrentSongTitle()}” este deja în ${targetPlaylist}.`);
-        document.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-        );
-        return { ok: true, mode: "already-added" };
+        const { skipped } = await completeAddAndSkip({
+          option,
+          playlistName: targetPlaylist,
+          songTitle,
+          alreadyAdded: true,
+        });
+        return { ok: true, mode: "already-added", skipped };
       }
 
       option.click();
-      showToast(`Adăugat în ${targetPlaylist}: „${getCurrentSongTitle()}”`);
-      return { ok: true, mode: "automatic" };
+      const { skipped } = await completeAddAndSkip({
+        option,
+        playlistName: targetPlaylist,
+        songTitle,
+      });
+      return { ok: true, mode: "automatic", skipped };
     } catch (error) {
       const message = error?.message || "Acțiunea nu a putut fi finalizată.";
       showToast(message, "error");
@@ -132,6 +209,39 @@
     }
   }
 
+  async function loadLocalShortcut() {
+    const { localShortcut: savedShortcut } = await chrome.storage.sync.get({
+      localShortcut: shortcutHelpers.DEFAULT_SHORTCUT,
+    });
+    localShortcut = shortcutHelpers.normalizeShortcut(savedShortcut);
+  }
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.repeat ||
+        shortcutHelpers.isEditableTarget(event.target) ||
+        !shortcutHelpers.matchesEvent(event, localShortcut)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      void runShortcut();
+    },
+    true,
+  );
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "sync" && changes.localShortcut) {
+      localShortcut = shortcutHelpers.normalizeShortcut(
+        changes.localShortcut.newValue,
+      );
+    }
+  });
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== "ADD_CURRENT_SONG_TO_PLAYLIST") {
       return false;
@@ -140,5 +250,6 @@
     runShortcut().then(sendResponse);
     return true;
   });
-})();
 
+  void loadLocalShortcut();
+})();
