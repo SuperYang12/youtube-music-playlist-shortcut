@@ -12,6 +12,7 @@ curentă într-un playlist YouTube Music cu un singur shortcut.
   YouTube Music din altă filă.
 - Poți seta un playlist favorit, iar extensia îl alege automat.
 - Dacă melodia este deja în playlistul favorit, extensia nu o elimină.
+- Confirmă adăugarea printr-un toast și trece automat la melodia următoare.
 - Funcționează în interfața YouTube Music în română și engleză.
 - Setarea este sincronizată prin profilul browserului; extensia nu colectează date.
 
@@ -30,6 +31,9 @@ curentă într-un playlist YouTube Music cu un singur shortcut.
    favorit.
 3. Apasă `Numpad 9` în fila YouTube Music pentru a adăuga melodia sau a deschide
    selectorul nativ.
+
+După adăugare, extensia afișează confirmarea și trece automat la următoarea
+melodie. Același flux funcționează și când alegi manual playlistul din selector.
 
 Pentru a schimba tasta locală, deschide popup-ul extensiei, apasă butonul
 **Num 9**, apoi apasă noua tastă sau combinație. `Escape` anulează înregistrarea.
